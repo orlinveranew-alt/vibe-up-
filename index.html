@@ -1,11 +1,898 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>HealVora - Rekomendasi Makanan & Vitamin Sehat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-green: #4CAF50;
+            --light-green: #81C784;
+            --dark-green: #2E7D32;
+            --warm-orange: #FF9800;
+            --bg-white: #FFFFFF;
+            --text-dark: #212121;
+            --text-gray: #757575;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+            position: relative;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50" font-size="60" opacity="0.1">🥦</text></svg>'),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50" font-size="60" opacity="0.1">🥕</text></svg>'),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50" font-size="60" opacity="0.1">🍅</text></svg>'),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50" font-size="60" opacity="0.1">🥬</text></svg>');
+            background-size: 150px 150px;
+            background-position: 0 0, 200px 100px, 400px 50px, 100px 300px;
+            background-repeat: repeat;
+            filter: blur(1px);
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        .navbar {
+            background: rgba(46, 125, 50, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            transition: color 0.3s;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+
+        .btn-primary {
+            background: var(--primary-green);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 30px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: var(--dark-green);
+            transform: scale(1.05);
+        }
+
+        .btn-warning {
+            background: var(--warm-orange);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 30px;
+            font-weight: 500;
+            color: white;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #E0E0E0;
+            padding: 12px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 0.2rem rgba(76, 175, 80, 0.25);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(76, 175, 80, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary-green);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 9999;
+        }
+
+        .loading-icon {
+            font-size: 4rem;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .food-item, .vitamin-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border-left: 4px solid var(--primary-green);
+            transition: all 0.3s;
+        }
+
+        .food-item:hover, .vitamin-item:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateX(5px);
+        }
+
+        .page-section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-section {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--dark-green);
+        }
+
+        .hero-section h1 {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .hero-section p {
+            font-size: 1.2rem;
+            color: var(--text-gray);
+        }
+
+        .condition-card {
+            cursor: pointer;
+            text-align: center;
+            padding: 30px;
+            transition: all 0.3s;
+        }
+
+        .condition-card:hover {
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .condition-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2rem;
+            }
+            .hero-section p {
+                font-size: 1rem;
+            }
+        }
+    </style>
 </head>
 <body>
-    <p>ORLIN ANEIRA RIVERA</p>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="showPage('home')">
+                <i class="bi bi-heart-pulse-fill"></i> HealVora
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto" id="mainNav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('login')">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('register')">Register</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto d-none" id="userNav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('dashboard')">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('history')">Riwayat</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('profile')">Profil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="logout()">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4 pb-5">
+        
+        <div id="homePage" class="page-section active">
+            <div class="hero-section">
+                <h1><i class="bi bi-heart-pulse-fill"></i> Selamat Datang di HealVora</h1>
+                <p class="lead">Pilih makanan dan vitamin yang tepat sesuai kondisi kesehatan Anda</p>
+                <div class="mt-4">
+                    <button class="btn btn-primary btn-lg me-2" onclick="showPage('register')">
+                        <i class="bi bi-person-plus"></i> Daftar Sekarang
+                    </button>
+                    <button class="btn btn-outline-success btn-lg" onclick="showPage('login')">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </button>
+                </div>
+            </div>
+            
+            <div class="row mt-5">
+                <div class="col-md-4 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-clipboard-check text-success" style="font-size: 3rem;"></i>
+                            <h5 class="card-title mt-3">Rekomendasi Makanan</h5>
+                            <p class="card-text">Dapatkan saran makanan yang aman sesuai kondisi Anda</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-capsule text-warning" style="font-size: 3rem;"></i>
+                            <h5 class="card-title mt-3">Vitamin & Suplemen</h5>
+                            <p class="card-text">Temukan vitamin yang tepat untuk kesehatan optimal</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-shield-check text-primary" style="font-size: 3rem;"></i>
+                            <h5 class="card-title mt-3">Cek Keamanan</h5>
+                            <p class="card-text">Periksa apakah makanan aman untuk dikonsumsi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="loginPage" class="page-section">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body p-5">
+                            <h3 class="text-center mb-4"><i class="bi bi-box-arrow-in-right"></i> Login</h3>
+                            <form onsubmit="handleLogin(event)">
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="loginEmail" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="loginPassword" required>
+                                </div>
+                                <div class="mb-3 form-check">
+                                    <input type="checkbox" class="form-check-input" id="rememberMe">
+                                    <label class="form-check-label" for="rememberMe">Ingat Saya</label>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>
+                                <div class="text-center">
+                                    <a href="#" onclick="showPage('register')">Belum punya akun? Daftar</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="registerPage" class="page-section">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body p-5">
+                            <h3 class="text-center mb-4"><i class="bi bi-person-plus"></i> Registrasi</h3>
+                            <form onsubmit="handleRegister(event)">
+                                <div class="mb-3">
+                                    <label class="form-label">Nama Lengkap</label>
+                                    <input type="text" class="form-control" id="registerName" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="registerEmail" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password (minimal 6 karakter)</label>
+                                    <input type="password" class="form-control" id="registerPassword" minlength="6" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Konfirmasi Password</label>
+                                    <input type="password" class="form-control" id="registerConfirmPassword" minlength="6" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 mb-3">Daftar</button>
+                                <div class="text-center">
+                                    <a href="#" onclick="showPage('login')">Sudah punya akun? Login</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="dashboardPage" class="page-section">
+            <h2 class="mb-4">Dashboard - Pilih Kondisi Kesehatan</h2>
+            <div class="row" id="conditionsList"></div>
+        </div>
+
+        <div id="recommendationsPage" class="page-section">
+            <div class="mb-4">
+                <button class="btn btn-secondary" onclick="showPage('dashboard')">
+                    <i class="bi bi-arrow-left"></i> Kembali
+                </button>
+            </div>
+            <h2 class="mb-4">Rekomendasi untuk: <span id="selectedConditionName"></span></h2>
+            
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h4><i class="bi bi-hand-thumbs-up text-success"></i> Makanan Dianjurkan</h4>
+                            <div id="recommendedFoods"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h4><i class="bi bi-hand-thumbs-down text-danger"></i> Makanan Pantangan</h4>
+                            <div id="avoidedFoods"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h4><i class="bi bi-capsule text-warning"></i> Vitamin & Suplemen</h4>
+                    <div id="recommendedVitamins"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="historyPage" class="page-section">
+            <h2 class="mb-4"><i class="bi bi-clock-history"></i> Riwayat Rekomendasi</h2>
+            <div id="historyList"></div>
+        </div>
+
+        <div id="profilePage" class="page-section">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-body p-5">
+                            <h3 class="mb-4"><i class="bi bi-person-circle"></i> Profil Pengguna</h3>
+                            <form onsubmit="handleUpdateProfile(event)">
+                                <div class="mb-3">
+                                    <label class="form-label">Nama Lengkap</label>
+                                    <input type="text" class="form-control" id="profileName" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="profileEmail" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password Baru (kosongkan jika tidak ingin mengubah)</label>
+                                    <input type="password" class="form-control" id="profileNewPassword" minlength="6">
+                                </div>
+                                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-icon">🥦</div>
+        <div class="loading-spinner"></div>
+        <p class="mt-3">Memproses...</p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const conditions = [
+            { id: 1, name: 'Diabetes', icon: '🍬', color: '#FF5722' },
+            { id: 2, name: 'Hipertensi', icon: '❤️', color: '#F44336' },
+            { id: 3, name: 'Kolesterol Tinggi', icon: '🧈', color: '#FF9800' },
+            { id: 4, name: 'Asam Urat', icon: '🦴', color: '#9C27B0' },
+            { id: 5, name: 'Maag', icon: '🤢', color: '#FFC107' },
+            { id: 6, name: 'Alergi Makanan', icon: '🤧', color: '#03A9F4' }
+        ];
+
+        const foodData = {
+            1: {
+                recommended: [
+                    { name: 'Brokoli', benefit: 'Rendah kalori dan kaya serat', nutrition: 'Vitamin C, K, Folat' },
+                    { name: 'Bayam', benefit: 'Mengatur gula darah', nutrition: 'Zat besi, Vitamin A, K' },
+                    { name: 'Ikan Salmon', benefit: 'Omega-3 untuk kesehatan jantung', nutrition: 'Protein, Omega-3' },
+                    { name: 'Kacang Almond', benefit: 'Rendah indeks glikemik', nutrition: 'Protein, Lemak sehat' }
+                ],
+                avoided: [
+                    { name: 'Nasi Putih', reason: 'Tinggi karbohidrat sederhana' },
+                    { name: 'Roti Tawar', reason: 'Meningkatkan gula darah cepat' },
+                    { name: 'Minuman Manis', reason: 'Tinggi gula tambahan' },
+                    { name: 'Gorengan', reason: 'Tinggi lemak trans' }
+                ],
+                vitamins: [
+                    { name: 'Vitamin D', benefit: 'Meningkatkan sensitivitas insulin', dosage: '1000-2000 IU/hari' },
+                    { name: 'Magnesium', benefit: 'Membantu metabolisme glukosa', dosage: '300-400 mg/hari' },
+                    { name: 'Chromium', benefit: 'Mengatur gula darah', dosage: '200-400 mcg/hari' }
+                ]
+            },
+            2: {
+                recommended: [
+                    { name: 'Pisang', benefit: 'Tinggi kalium', nutrition: 'Kalium, Vitamin B6' },
+                    { name: 'Oatmeal', benefit: 'Menurunkan tekanan darah', nutrition: 'Serat, Beta-glucan' },
+                    { name: 'Bit', benefit: 'Mengandung nitrat alami', nutrition: 'Folat, Mangan' },
+                    { name: 'Yogurt', benefit: 'Kalsium dan probiotik', nutrition: 'Kalsium, Protein' }
+                ],
+                avoided: [
+                    { name: 'Makanan Asin', reason: 'Tinggi sodium' },
+                    { name: 'Daging Olahan', reason: 'Tinggi natrium dan lemak jenuh' },
+                    { name: 'Kopi Berlebihan', reason: 'Meningkatkan tekanan darah' },
+                    { name: 'Alkohol', reason: 'Mempengaruhi tekanan darah' }
+                ],
+                vitamins: [
+                    { name: 'Kalium', benefit: 'Menyeimbangkan natrium', dosage: '3500-4700 mg/hari' },
+                    { name: 'Magnesium', benefit: 'Relaksasi pembuluh darah', dosage: '400-420 mg/hari' },
+                    { name: 'Omega-3', benefit: 'Kesehatan kardiovaskular', dosage: '1000-2000 mg/hari' }
+                ]
+            },
+            3: {
+                recommended: [
+                    { name: 'Alpukat', benefit: 'Lemak sehat HDL', nutrition: 'Lemak tak jenuh, Vitamin E' },
+                    { name: 'Kacang-kacangan', benefit: 'Menurunkan LDL', nutrition: 'Protein, Serat' },
+                    { name: 'Apel', benefit: 'Serat larut pektin', nutrition: 'Vitamin C, Serat' },
+                    { name: 'Ikan Makarel', benefit: 'Omega-3 tinggi', nutrition: 'Omega-3, Protein' }
+                ],
+                avoided: [
+                    { name: 'Jeroan', reason: 'Tinggi kolesterol' },
+                    { name: 'Santan', reason: 'Lemak jenuh tinggi' },
+                    { name: 'Mentega', reason: 'Lemak jenuh dan trans' },
+                    { name: 'Kuning Telur', reason: 'Tinggi kolesterol (batasi)' }
+                ],
+                vitamins: [
+                    { name: 'Omega-3', benefit: 'Menurunkan trigliserida', dosage: '2000-3000 mg/hari' },
+                    { name: 'Niacin (B3)', benefit: 'Meningkatkan HDL', dosage: '500-2000 mg/hari' },
+                    { name: 'Plant Sterols', benefit: 'Menghambat penyerapan kolesterol', dosage: '2000 mg/hari' }
+                ]
+            },
+            4: {
+                recommended: [
+                    { name: 'Ceri', benefit: 'Anti-inflamasi alami', nutrition: 'Vitamin C, Antioksidan' },
+                    { name: 'Lemon', benefit: 'Alkalinisasi tubuh', nutrition: 'Vitamin C' },
+                    { name: 'Kentang', benefit: 'Rendah purin', nutrition: 'Kalium, Vitamin C' },
+                    { name: 'Telur', benefit: 'Protein rendah purin', nutrition: 'Protein, Vitamin B12' }
+                ],
+                avoided: [
+                    { name: 'Daging Merah', reason: 'Tinggi purin' },
+                    { name: 'Seafood', reason: 'Sangat tinggi purin' },
+                    { name: 'Bir', reason: 'Meningkatkan asam urat' },
+                    { name: 'Jeroan', reason: 'Purin sangat tinggi' }
+                ],
+                vitamins: [
+                    { name: 'Vitamin C', benefit: 'Menurunkan asam urat', dosage: '500-1000 mg/hari' },
+                    { name: 'Quercetin', benefit: 'Anti-inflamasi', dosage: '500 mg/hari' },
+                    { name: 'Cherry Extract', benefit: 'Mengurangi serangan gout', dosage: '1000 mg/hari' }
+                ]
+            },
+            5: {
+                recommended: [
+                    { name: 'Pisang', benefit: 'Melindungi lambung', nutrition: 'Kalium, Vitamin B6' },
+                    { name: 'Oatmeal', benefit: 'Menyerap asam lambung', nutrition: 'Serat, Mineral' },
+                    { name: 'Kentang Rebus', benefit: 'Menenangkan lambung', nutrition: 'Vitamin C, B6' },
+                    { name: 'Pepaya', benefit: 'Enzim pencernaan', nutrition: 'Vitamin A, C, Papain' }
+                ],
+                avoided: [
+                    { name: 'Makanan Pedas', reason: 'Mengiritasi lambung' },
+                    { name: 'Kopi', reason: 'Meningkatkan asam lambung' },
+                    { name: 'Coklat', reason: 'Relaksasi katup lambung' },
+                    { name: 'Tomat', reason: 'Tinggi asam' }
+                ],
+                vitamins: [
+                    { name: 'Probiotik', benefit: 'Kesehatan pencernaan', dosage: '10-20 miliar CFU/hari' },
+                    { name: 'Zinc', benefit: 'Penyembuhan mukosa lambung', dosage: '15-30 mg/hari' },
+                    { name: 'Vitamin B12', benefit: 'Produksi sel lambung', dosage: '500-1000 mcg/hari' }
+                ]
+            },
+            6: {
+                recommended: [
+                    { name: 'Brokoli', benefit: 'Anti-histamin alami', nutrition: 'Vitamin C, Quercetin' },
+                    { name: 'Apel', benefit: 'Quercetin tinggi', nutrition: 'Vitamin C, Serat' },
+                    { name: 'Jahe', benefit: 'Anti-inflamasi', nutrition: 'Gingerol' },
+                    { name: 'Kunyit', benefit: 'Mengurangi reaksi alergi', nutrition: 'Curcumin' }
+                ],
+                avoided: [
+                    { name: 'Kacang Tanah', reason: 'Alergen umum' },
+                    { name: 'Susu Sapi', reason: 'Protein alergenik' },
+                    { name: 'Telur', reason: 'Alergen pada anak' },
+                    { name: 'Seafood', reason: 'Histamin tinggi' }
+                ],
+                vitamins: [
+                    { name: 'Vitamin C', benefit: 'Antihistamin alami', dosage: '1000-2000 mg/hari' },
+                    { name: 'Quercetin', benefit: 'Stabilisasi sel mast', dosage: '500-1000 mg/hari' },
+                    { name: 'Probiotik', benefit: 'Kesehatan imun', dosage: '10-20 miliar CFU/hari' }
+                ]
+            }
+        };
+
+        let currentUser = null;
+
+        function init() {
+            const session = JSON.parse(localStorage.getItem('healvoraSession') || 'null');
+            if (session && session.rememberMe) {
+                currentUser = getUserByEmail(session.email);
+                if (currentUser) {
+                    showUserInterface();
+                    showPage('dashboard');
+                }
+            }
+            loadConditions();
+        }
+
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            setTimeout(hideLoading, 1500);
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        function showNotification(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+            alertDiv.style.zIndex = '9999';
+            alertDiv.style.minWidth = '300px';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+            setTimeout(() => alertDiv.remove(), 3000);
+        }
+
+        function showPage(pageName) {
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageName + 'Page').classList.add('active');
+            
+            if (pageName === 'dashboard' && currentUser) {
+                loadConditions();
+            } else if (pageName === 'history' && currentUser) {
+                loadHistory();
+            } else if (pageName === 'profile' && currentUser) {
+                loadProfile();
+            }
+        }
+
+        function hashPassword(password) {
+            let hash = 0;
+            for (let i = 0; i < password.length; i++) {
+                const char = password.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return hash.toString();
+        }
+
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('healvoraUsers') || '[]');
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem('healvoraUsers', JSON.stringify(users));
+        }
+
+        function getUserByEmail(email) {
+            const users = getUsers();
+            return users.find(u => u.email === email);
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+
+            if (password !== confirmPassword) {
+                showNotification('Password tidak cocok!', 'danger');
+                return;
+            }
+
+            const users = getUsers();
+            if (users.find(u => u.email === email)) {
+                showNotification('Email sudah terdaftar!', 'danger');
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                password: hashPassword(password),
+                createdAt: new Date().toISOString()
+            };
+
+            users.push(newUser);
+            saveUsers(users);
+
+            showNotification('Registrasi berhasil! Silakan login.', 'success');
+            showPage('login');
+            
+            document.getElementById('registerName').value = '';
+            document.getElementById('registerEmail').value = '';
+            document.getElementById('registerPassword').value = '';
+            document.getElementById('registerConfirmPassword').value = '';
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+
+            const user = getUserByEmail(email);
+            
+            if (!user || user.password !== hashPassword(password)) {
+                showNotification('Email atau password salah!', 'danger');
+                return;
+            }
+
+            currentUser = user;
+            
+            if (rememberMe) {
+                localStorage.setItem('healvoraSession', JSON.stringify({
+                    email: email,
+                    rememberMe: true
+                }));
+            }
+
+            showNotification('Login berhasil! Selamat datang ' + user.name, 'success');
+            showUserInterface();
+            showPage('dashboard');
+            
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        function showUserInterface() {
+            document.getElementById('mainNav').classList.add('d-none');
+            document.getElementById('userNav').classList.remove('d-none');
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('healvoraSession');
+            document.getElementById('mainNav').classList.remove('d-none');
+            document.getElementById('userNav').classList.add('d-none');
+            showNotification('Logout berhasil!', 'success');
+            showPage('home');
+        }
+
+        function loadConditions() {
+            const container = document.getElementById('conditionsList');
+            container.innerHTML = conditions.map(condition => `
+                <div class="col-md-4 mb-3">
+                    <div class="card condition-card" onclick="selectCondition(${condition.id})">
+                        <div class="card-body">
+                            <div class="condition-icon">${condition.icon}</div>
+                            <h5>${condition.name}</h5>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectCondition(conditionId) {
+            showLoading();
+            
+            const condition = conditions.find(c => c.id === conditionId);
+            const data = foodData[conditionId];
+            
+            document.getElementById('selectedConditionName').textContent = condition.name;
+            
+            document.getElementById('recommendedFoods').innerHTML = data.recommended.map(food => `
+                <div class="food-item">
+                    <h6><i class="bi bi-check-circle-fill text-success"></i> ${food.name}</h6>
+                    <p class="mb-1"><strong>Manfaat:</strong> ${food.benefit}</p>
+                    <p class="mb-0 text-muted"><small><i class="bi bi-heart-pulse"></i> Nutrisi: ${food.nutrition}</small></p>
+                </div>
+            `).join('');
+            
+            document.getElementById('avoidedFoods').innerHTML = data.avoided.map(food => `
+                <div class="food-item" style="border-left-color: #F44336;">
+                    <h6><i class="bi bi-x-circle-fill text-danger"></i> ${food.name}</h6>
+                    <p class="mb-0"><strong>Alasan:</strong> ${food.reason}</p>
+                </div>
+            `).join('');
+            
+            document.getElementById('recommendedVitamins').innerHTML = data.vitamins.map(vitamin => `
+                <div class="vitamin-item" style="border-left-color: #FF9800;">
+                    <h6><i class="bi bi-capsule-pill text-warning"></i> ${vitamin.name}</h6>
+                    <p class="mb-1"><strong>Manfaat:</strong> ${vitamin.benefit}</p>
+                    <p class="mb-0 text-muted"><small><i class="bi bi-clipboard-pulse"></i> Dosis: ${vitamin.dosage}</small></p>
+                </div>
+            `).join('');
+            
+            saveHistory(condition.name, conditionId);
+            
+            setTimeout(() => {
+                hideLoading();
+                showPage('recommendations');
+            }, 1500);
+        }
+
+        function saveHistory(conditionName, conditionId) {
+            if (!currentUser) return;
+            
+            const history = JSON.parse(localStorage.getItem('healvoraHistory_' + currentUser.id) || '[]');
+            
+            history.unshift({
+                conditionName: conditionName,
+                conditionId: conditionId,
+                timestamp: new Date().toISOString()
+            });
+            
+            if (history.length > 20) {
+                history.pop();
+            }
+            
+            localStorage.setItem('healvoraHistory_' + currentUser.id, JSON.stringify(history));
+        }
+
+        function loadHistory() {
+            if (!currentUser) return;
+            
+            const history = JSON.parse(localStorage.getItem('healvoraHistory_' + currentUser.id) || '[]');
+            const container = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                container.innerHTML = `
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Belum ada riwayat rekomendasi
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = history.map(item => {
+                const date = new Date(item.timestamp);
+                const condition = conditions.find(c => c.id === item.conditionId);
+                return `
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                                <div>
+                                    <h5 class="mb-1">${condition ? condition.icon : '🏥'} ${item.conditionName}</h5>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar-event"></i> ${date.toLocaleDateString('id-ID', { 
+                                            weekday: 'long', 
+                                            year: 'numeric', 
+                                            month: 'long', 
+                                            day: 'numeric',
+                                            hour: '2-digit',
+                                            minute: '2-digit'
+                                        })}
+                                    </small>
+                                </div>
+                                <button class="btn btn-primary btn-sm mt-2 mt-md-0" onclick="selectCondition(${item.conditionId})">
+                                    <i class="bi bi-eye"></i> Lihat Lagi
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadProfile() {
+            if (!currentUser) return;
+            
+            document.getElementById('profileName').value = currentUser.name;
+            document.getElementById('profileEmail').value = currentUser.email;
+            document.getElementById('profileNewPassword').value = '';
+        }
+
+        function handleUpdateProfile(event) {
+            event.preventDefault();
+            
+            const newName = document.getElementById('profileName').value;
+            const newPassword = document.getElementById('profileNewPassword').value;
+            
+            const users = getUsers();
+            const userIndex = users.findIndex(u => u.email === currentUser.email);
+            
+            if (userIndex !== -1) {
+                users[userIndex].name = newName;
+                
+                if (newPassword) {
+                    users[userIndex].password = hashPassword(newPassword);
+                }
+                
+                saveUsers(users);
+                currentUser = users[userIndex];
+                
+                showNotification('Profil berhasil diperbarui!', 'success');
+                document.getElementById('profileNewPassword').value = '';
+            }
+        }
+
+        window.onload = init;
+    </script>
 </body>
 </html>
